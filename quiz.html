@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Advanced Quiz Game</title>
+
+<style>
+    body{
+        margin:0;
+        background:#0f1724;
+        font-family: Poppins, sans-serif;
+        color:white;
+        display:flex;
+        justify-content:center;
+        align-items:center;
+        height:100vh;
+    }
+
+    .container{
+        width:90%;
+        max-width:480px;
+        background:#111a2b;
+        padding:25px;
+        border-radius:16px;
+        box-shadow:0 0 25px rgba(0,0,0,0.5);
+    }
+
+    h2{margin-top:0;}
+
+    button{
+        width:100%;
+        padding:14px;
+        margin-top:12px;
+        border:none;
+        border-radius:10px;
+        font-size:18px;
+        font-weight:600;
+        cursor:pointer;
+        background:#1e2a44;
+        color:white;
+    }
+
+    button:hover{
+        background:#293759;
+    }
+
+    .option{
+        padding:14px;
+        margin-top:10px;
+        border-radius:10px;
+        background:#1e2a44;
+        cursor:pointer;
+    }
+
+    .correct{ background:#16a34a !important; }
+    .wrong{ background:#dc2626 !important; }
+
+    #timer{
+        font-size:20px;
+        text-align:right;
+        margin-bottom:10px;
+        color:#f97316;
+        font-weight:700;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h2 id="title">Quiz Game</h2>
+
+    <div id="levelScreen">
+        <h3>Select Level</h3>
+        <button onclick="startQuiz('easy')">Easy</button>
+        <button onclick="startQuiz('medium')">Medium</button>
+        <button onclick="startQuiz('hard')">Hard</button>
+    </div>
+
+    <div id="quizScreen" style="display:none;">
+        <div id="timer">Time: 10</div>
+        <h3 id="question"></h3>
+        <div id="options"></div>
+    </div>
+
+    <div id="resultScreen" style="display:none;">
+        <h3>Your Score</h3>
+        <h1 id="scoreText"></h1>
+        <button onclick="location.reload()">Restart</button>
+    </div>
+</div>
+
+<audio id="correctSound">
+    <source src="https://www.soundjay.com/buttons/sounds/button-3.mp3">
+</audio>
+
+<audio id="wrongSound">
+    <source src="https://www.soundjay.com/buttons/sounds/button-10.mp3">
+</audio>
+
+<script>
+    const quizData = {
+        easy: [
+            {q:"Capital of India?", o:["Delhi","Mumbai","Chennai","Kolkata"], a:0},
+            {q:"2 + 2 = ?", o:["3","4","5","6"], a:1},
+            {q:"Fastest animal?", o:["Lion","Cheetah","Tiger","Elephant"], a:1}
+        ],
+        medium: [
+            {q:"Which planet is known as Red Planet?", o:["Venus","Mars","Jupiter","Earth"], a:1},
+            {q:"Largest ocean?", o:["Pacific","Atlantic","Indian","Arctic"], a:0},
+            {q:"Light speed?", o:["3e8 m/s","1e6 m/s","5e9 m/s","3e5 m/s"], a:0}
+        ],
+        hard: [
+            {q:"Father of Computers?", o:["Tesla","Newton","Charles Babbage","Einstein"], a:2},
+            {q:"WWW invented by?", o:["Tim Berners-Lee","Bill Gates","Steve Jobs","Elon Musk"], a:0},
+            {q:"RAM stands for?", o:["Random Access Memory","Read Only Memory","Rapid Action Mode","None"], a:0}
+        ]
+    };
+
+    let questions = [];
+    let index = 0;
+    let score = 0;
+    let timer;
+    let timeLeft = 10;
+
+    function startQuiz(level){
+        questions = quizData[level];
+        document.getElementById("levelScreen").style.display = "none";
+        document.getElementById("quizScreen").style.display = "block";
+        loadQuestion();
+    }
+
+    function loadQuestion(){
+        if(index >= questions.length){
+            endQuiz();
+            return;
+        }
+
+        timeLeft = 10;
+        document.getElementById("timer").textContent = "Time: " + timeLeft;
+        startTimer();
+
+        let q = questions[index];
+        document.getElementById("question").textContent = q.q;
+
+        let optBox = document.getElementById("options");
+        optBox.innerHTML = "";
+
+        q.o.forEach((opt,i)=>{
+            let btn = document.createElement("div");
+            btn.className = "option";
+            btn.textContent = opt;
+
+            btn.onclick = ()=>selectOption(i, btn);
+
+            optBox.appendChild(btn);
+        });
+    }
+
+    function startTimer(){
+        clearInterval(timer);
+        timer = setInterval(()=>{
+            timeLeft--;
+            document.getElementById("timer").textContent = "Time: " + timeLeft;
+
+            if(timeLeft <= 0){
+                clearInterval(timer);
+                autoWrong();
+            }
+        },1000);
+    }
+
+    function selectOption(choice, element){
+        clearInterval(timer);
+
+        let q = questions[index];
+
+        if(choice === q.a){
+            element.classList.add("correct");
+            document.getElementById("correctSound").play();
+            score++;
+        } else {
+            element.classList.add("wrong");
+            document.getElementById("wrongSound").play();
+        }
+
+        setTimeout(()=>{
+            index++;
+            loadQuestion();
+        },700);
+    }
+
+    function autoWrong(){
+        document.getElementById("wrongSound").play();
+        index++;
+        loadQuestion();
+    }
+
+    function endQuiz(){
+        document.getElementById("quizScreen").style.display = "none";
+        document.getElementById("resultScreen").style.display = "block";
+        document.getElementById("scoreText").textContent = score + " / " + questions.length;
+    }
+</script>
+
+</body>
+</html>
